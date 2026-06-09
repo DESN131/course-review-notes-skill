@@ -2,6 +2,8 @@
 
 一个用于根据课程讲义生成中文复习笔记的 AI Agent Skill。
 
+GitHub 仓库：[DESN131/course-review-notes-skill](https://github.com/DESN131/course-review-notes-skill)
+
 该 Skill 会在首次调用时扫描当前项目中的 PDF、PPT 或 PPTX 讲义，并创建课程专用的 `AGENTS.md`。这个文件会记录讲义映射、笔记格式、内容范围、详细程度、生成流程和当前进度。之后生成每周或每节课的笔记时，AI Agent 只需读取项目中的 `AGENTS.md`，不需要再次调用本 Skill。
 
 ## 功能特点
@@ -17,10 +19,10 @@
 
 ## 安装
 
-推荐直接让支持 Agent Skills 的 AI Agent 完成安装。将下面的 Prompt 发给 AI Agent，并把仓库地址替换为本项目的实际 Git 仓库地址：
+推荐直接让支持 Agent Skills 的 AI Agent 完成安装。将下面的 Prompt 发给 AI Agent：
 
 ```text
-请从 <Git 仓库地址> 安装 course-review-notes skill。
+请从 https://github.com/DESN131/course-review-notes-skill 安装 course-review-notes skill。
 
 请先检查你当前环境中 Agent Skills 的安装规范和技能目录，然后：
 1. 克隆或下载该仓库；
