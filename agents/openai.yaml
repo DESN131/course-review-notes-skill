@@ -1,4 +1,4 @@
 interface:
   display_name: "Course Review Notes"
-  short_description: "Build detailed review notes from course slides"
-  default_prompt: "Use $course-review-notes to initialize a reusable course review-notes project from the slides in the current folder."
+  short_description: "Initialize reusable course notes from lecture slides"
+  default_prompt: "Use $course-review-notes to initialize a reusable review-notes project from the lecture slides in the current folder and create its AGENTS.md."

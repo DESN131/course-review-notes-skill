@@ -1,6 +1,6 @@
 ---
 name: course-review-notes
-description: Initialize and execute a reusable course review-notes workflow from lecture slides. Use when a user wants detailed weekly or lecture-by-lecture Markdown study notes generated from PPT, PPTX, or PDF course materials, especially when the project needs an AGENTS.md that preserves scope limits, required detail, slide mappings, progress, validation rules, and the repeatable workflow for later note-generation turns.
+description: Initialize a reusable course review-notes project from PDF, PPT, or PPTX lecture slides by creating or updating a course-specific AGENTS.md that records scope limits, note quality requirements, slide mappings, progress, validation rules, and a repeatable workflow. Use when the user asks to set up, initialize, or standardize a weekly or lecture-by-lecture study-notes project, or asks to initialize the project and generate the first note in the same request. Do not require this skill for later note-generation turns after a complete project-local AGENTS.md exists.
 ---
 
 # Course Review Notes
@@ -18,6 +18,16 @@ On the first invocation:
 5. Generate a requested note immediately when the user also asks for a specific week or lecture.
 
 Treat `AGENTS.md` as the persistent project contract. Make it detailed enough to survive conversation compaction.
+
+## Choose the Operating Mode
+
+Choose exactly one mode from the user's request:
+
+- **Initialize only:** Create or update `AGENTS.md`; do not generate a note.
+- **Initialize and generate:** Create or update `AGENTS.md`, then generate only the explicitly requested Week/Lecture note.
+- **Already initialized:** If a complete course-notes `AGENTS.md` already exists and the user only asks for a later note, follow that file directly. Do not reinitialize the project or require this skill again.
+
+User instructions override defaults for note language, source scope, file location, naming, and requested output. Record durable overrides in `AGENTS.md`.
 
 ## Core Principles
 
@@ -75,6 +85,8 @@ Start from the current workspace root.
 4. Ignore generated notes, rendered images, temporary files, and unrelated documents.
 5. Infer Week/Lecture mappings from filenames and slide titles.
 6. If multiple courses are present and the intended course cannot be inferred safely, ask one concise clarification question.
+7. If no supported slide files exist, stop before creating a speculative course contract. Report the searched locations and supported formats.
+8. If Week/Lecture mapping is uncertain, record the uncertainty and evidence in `AGENTS.md`; do not invent a mapping.
 
 Use fast local search tools such as `rg --files` when available.
 
@@ -95,6 +107,14 @@ For each PDF needed to initialize mappings or generate a note:
 
 Use available slide/document tooling to extract all slide text and render visually important slides. Inspect diagrams and speaker notes when available and relevant.
 
+### Tool and Extraction Failures
+
+- Prefer the environment's dedicated PDF, presentation, document, or image tools when available.
+- If a preferred command or renderer is unavailable, use another available local extraction or rendering method.
+- Do not claim a deck was fully read when extraction was partial, corrupted, image-only, encrypted, or otherwise incomplete.
+- Record unresolved inspection limitations in `AGENTS.md` and in the final response.
+- Ask the user for a usable source file only when no local method can inspect the required material.
+
 ### Temporary Files
 
 Store intermediate text and images under `tmp/` and delete them after final validation.
@@ -109,6 +129,8 @@ If it already exists:
 - Preserve unrelated project instructions.
 - Merge or update the course-notes sections instead of replacing the entire file.
 - Ensure the UTF-8 reading warning remains at the very beginning of the file.
+- Preserve confirmed mappings, progress, quality references, user overrides, and unrelated instructions.
+- Replace stale course-note instructions only when current files or the user's request provide clear evidence.
 
 The very beginning of `AGENTS.md`, before any heading or other project instruction, must contain this warning:
 
@@ -208,6 +230,7 @@ List:
 - Existing note files.
 - Completed detailed notes.
 - Pending lectures/weeks.
+- Notes currently incomplete or blocked, with the reason.
 
 Update this section after every completed note.
 
@@ -223,6 +246,8 @@ Week 2 -> slides/L2_topic.pdf
 ```
 
 Mark uncertain mappings rather than guessing.
+
+For each uncertain mapping, include the likely source, confidence or uncertainty reason, and what must be checked before generating that note.
 
 ### 9. Quality References
 
@@ -257,17 +282,27 @@ Add anything discovered from the materials or user request that future agents mu
 - Whether summary/review lectures should be treated differently.
 - Known slide errors or conflicting dates.
 
+### 12. Inspection Limitations
+
+Record any source files that could not be fully inspected, including:
+
+- File path.
+- Failure or limitation.
+- What content may be missing.
+- What a future agent must do before treating the related note as complete.
+
 ## Generate a Weekly or Lecture Note
 
-When asked to produce a note:
+Generate a note during this skill invocation only when the user explicitly requests a specific Week/Lecture note. When asked to produce one:
 
 1. Read `AGENTS.md` using UTF-8.
 2. Follow its slide mapping and workflow.
 3. Read and inspect the full corresponding slide deck.
-4. Write the note in the workspace root using the recorded naming convention.
-5. Match the established detailed-note quality.
-6. Update `AGENTS.md` progress.
-7. Validate and remove temporary files.
+4. If the requested mapping is missing or uncertain, resolve it from the available files or ask one concise clarification question instead of using the wrong deck.
+5. Write the note in the workspace root using the recorded naming convention.
+6. Match the established detailed-note quality.
+7. Update `AGENTS.md` progress only after the note passes validation.
+8. Validate and remove temporary files.
 
 Do not require this skill again after a complete `AGENTS.md` exists. The project-local instructions are the source of truth for subsequent weeks.
 
@@ -292,17 +327,19 @@ Adapt headings to the lecture, but usually include:
 
 Before finishing:
 
-- Confirm the note file exists.
 - Confirm `AGENTS.md` exists and contains all required sections.
 - Confirm the first content in `AGENTS.md` explicitly requires reading it and all project Markdown documents using UTF-8, and warns that Chinese may otherwise appear as gibberish.
-- Confirm the note uses Markdown (`.md`) format.
-- Confirm the note primarily uses Chinese and retains necessary English terminology and expressions.
-- Confirm the note does not use complete English sentences to explain concepts unless they are original slide quotes or examples.
-- Confirm first-time term introductions follow `Chinese explanation (English term)`, using Chinese full-width parentheses for Chinese notes.
-- Confirm both files are valid UTF-8 with no replacement characters.
-- Confirm all major slide terms are covered.
-- Search for likely out-of-scope additions.
-- Confirm diagrams and examples are explained.
-- Confirm cheat sheet and self-test exist.
-- Confirm progress and slide mappings are current.
+- Confirm mappings distinguish confirmed and uncertain entries.
+- Confirm existing unrelated `AGENTS.md` instructions were preserved.
+- Confirm `AGENTS.md` is valid UTF-8 with no replacement characters.
+- For **initialize only**, confirm no note was generated unless the user requested one.
+- For **initialize and generate**, confirm the requested note exists and uses Markdown (`.md`) format.
+- For **initialize and generate**, confirm the note primarily uses Chinese and retains necessary English terminology and expressions.
+- For **initialize and generate**, confirm the note does not use complete English sentences to explain concepts unless they are original slide quotes or examples.
+- For **initialize and generate**, confirm first-time term introductions follow `Chinese explanation (English term)`, using Chinese full-width parentheses for Chinese notes.
+- For **initialize and generate**, confirm the note is valid UTF-8 with no replacement characters.
+- For **initialize and generate**, confirm all major slide terms, diagrams, and examples are covered.
+- For **initialize and generate**, search for likely out-of-scope additions and confirm cheat sheet and self-test exist.
+- Confirm progress reflects only notes that passed validation.
+- Confirm inspection limitations and uncertain mappings are recorded.
 - Remove temporary extraction and rendering files.
